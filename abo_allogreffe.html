@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ABO Allogreffe">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a2744">
+<meta name="description" content="Aide à la décision transfusionnelle en allogreffe de CSH — Incompatibilités ABO">
+<title>ABO Allogreffe — Incompatibilité transfusionnelle</title>
+
+<!-- PWA Manifest inline -->
+<script>
+const manifest = {
+  name: "ABO Allogreffe",
+  short_name: "ABO CSH",
+  description: "Aide à la décision transfusionnelle en allogreffe — Incompatibilités ABO",
+  start_url: ".",
+  display: "standalone",
+  background_color: "#0f1a2e",
+  theme_color: "#1a2744",
+  orientation: "portrait-primary",
+  icons: [
+    { src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='32' fill='%231a2744'/><text y='130' x='96' text-anchor='middle' font-size='110' font-family='serif'>🩸</text></svg>", sizes: "192x192", type: "image/svg+xml" },
+    { src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='80' fill='%231a2744'/><text y='360' x='256' text-anchor='middle' font-size='300' font-family='serif'>🩸</text></svg>", sizes: "512x512", type: "image/svg+xml" }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+const manifestUrl = URL.createObjectURL(blob);
+document.addEventListener('DOMContentLoaded', () => {
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = manifestUrl;
+  document.head.appendChild(link);
+});
+</script>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --navy: #0f1a2e;
+    --navy2: #1a2744;
+    --navy3: #243358;
+    --accent: #c8432a;
+    --accent2: #e85d3a;
+    --gold: #d4943a;
+    --gold2: #f0b55a;
+    --teal: #2a8a7a;
+    --teal2: #3db09d;
+    --purple: #6b4fa0;
+    --purple2: #8b6fc0;
+    --text: #e8edf5;
+    --text2: #a0aec0;
+    --text3: #6b7a99;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.15);
+    --card: rgba(255,255,255,0.04);
+    --card2: rgba(255,255,255,0.08);
+    --radius: 14px;
+    --radius-sm: 8px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--navy);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── HEADER ─── */
+  .app-header {
+    background: var(--navy2);
+    border-bottom: 0.5px solid var(--border2);
+    padding: calc(var(--safe-top) + 14px) 18px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .header-title {
+    flex: 1;
+  }
+
+  .header-title h1 {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .header-title p {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 1px;
+  }
+
+  /* ─── NAV TABS ─── */
+  .nav-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 10px 18px 0;
+    margin-top: 10px;
+  }
+  .nav-scroll::-webkit-scrollbar { display: none; }
+
+  .nav-tabs {
+    display: flex;
+    gap: 6px;
+    width: max-content;
+    padding-bottom: 1px;
+  }
+
+  .nav-tab {
+    padding: 7px 14px;
+    border-radius: 20px;
+    border: 0.5px solid var(--border2);
+    background: transparent;
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--text2);
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: 'DM Sans', sans-serif;
+    transition: all .2s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .nav-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 500;
+  }
+
+  /* ─── CONTENT ─── */
+  .content {
+    padding: 16px 16px calc(var(--safe-bottom) + 80px);
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn .2s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--card);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* ─── SELECTS ─── */
+  .select-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .select-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 5px;
+  }
+
+  select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: var(--navy3);
+    font-size: 15px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7a99' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    cursor: pointer;
+  }
+
+  /* ─── RESULT BOXES ─── */
+  .result-box {
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-top: 4px;
+    border: 0.5px solid;
+  }
+
+  .result-major { background: rgba(200, 67, 42, 0.1); border-color: rgba(200, 67, 42, 0.35); }
+  .result-minor { background: rgba(212, 148, 58, 0.1); border-color: rgba(212, 148, 58, 0.35); }
+  .result-bidir { background: rgba(107, 79, 160, 0.15); border-color: rgba(107, 79, 160, 0.4); }
+  .result-compat { background: rgba(42, 138, 122, 0.1); border-color: rgba(42, 138, 122, 0.35); }
+
+  .result-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px;
+    font-weight: 400;
+    margin-bottom: 6px;
+  }
+  .result-major .result-title { color: var(--accent2); }
+  .result-minor .result-title { color: var(--gold2); }
+  .result-bidir .result-title { color: var(--purple2); }
+  .result-compat .result-title { color: var(--teal2); }
+
+  .result-mecanism {
+    font-size: 12.5px;
+    color: var(--text2);
+    margin-bottom: 12px;
+    line-height: 1.55;
+  }
+
+  .result-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .result-col-title {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  .result-list {
+    list-style: none;
+  }
+
+  .result-list li {
+    font-size: 12px;
+    color: var(--text2);
+    padding: 3px 0;
+    padding-left: 12px;
+    position: relative;
+    line-height: 1.4;
+  }
+
+  .result-list li::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 9px;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+  }
+
+  .result-major .result-list li::before { background: var(--accent); }
+  .result-minor .result-list li::before { background: var(--gold); }
+  .result-bidir .result-list li::before { background: var(--purple); }
+  .result-compat .result-list li::before { background: var(--teal); }
+
+  /* ─── BADGE ─── */
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 500;
+    margin: 2px 2px 2px 0;
+  }
+  .badge-red { background: rgba(200,67,42,.2); color: var(--accent2); border: 0.5px solid rgba(200,67,42,.4); }
+  .badge-gold { background: rgba(212,148,58,.15); color: var(--gold2); border: 0.5px solid rgba(212,148,58,.35); }
+  .badge-purple { background: rgba(107,79,160,.2); color: var(--purple2); border: 0.5px solid rgba(107,79,160,.4); }
+  .badge-teal { background: rgba(42,138,122,.15); color: var(--teal2); border: 0.5px solid rgba(42,138,122,.35); }
+  .badge-blue { background: rgba(60,120,220,.15); color: #6fa3e8; border: 0.5px solid rgba(60,120,220,.3); }
+
+  /* ─── ROW ITEMS ─── */
+  .row-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .row-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .row-item:first-child { padding-top: 0; }
+
+  .row-icon {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .icon-red { background: rgba(200,67,42,.15); color: var(--accent2); }
+  .icon-gold { background: rgba(212,148,58,.12); color: var(--gold2); }
+  .icon-purple { background: rgba(107,79,160,.15); color: var(--purple2); }
+  .icon-teal { background: rgba(42,138,122,.12); color: var(--teal2); }
+  .icon-blue { background: rgba(60,120,220,.12); color: #6fa3e8; }
+  .icon-gray { background: rgba(255,255,255,.05); color: var(--text2); }
+
+  .row-label { font-size: 13.5px; font-weight: 500; color: var(--text); line-height: 1.3; }
+  .row-desc { font-size: 12px; color: var(--text2); margin-top: 3px; line-height: 1.5; }
+  .row-tags { margin-top: 5px; }
+
+  /* ─── TIMELINE ─── */
+  .timeline { position: relative; }
+  .tl-item {
+    display: flex;
+    gap: 14px;
+    padding-bottom: 18px;
+    position: relative;
+  }
+  .tl-item:last-child { padding-bottom: 0; }
+
+  .tl-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .tl-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    border: 2px solid;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .tl-line {
+    width: 1.5px;
+    flex: 1;
+    background: var(--border2);
+    margin-top: 4px;
+  }
+
+  .tl-item:last-child .tl-line { display: none; }
+
+  .tl-date {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin-bottom: 4px;
+  }
+
+  .tl-body {
+    font-size: 12.5px;
+    color: var(--text2);
+    line-height: 1.55;
+  }
+
+  /* ─── MATRIX ─── */
+  .matrix-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: var(--radius-sm); }
+  .matrix {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    min-width: 260px;
+  }
+  .matrix th, .matrix td {
+    padding: 9px 10px;
+    text-align: center;
+    border: 0.5px solid var(--border);
+  }
+  .matrix th {
+    background: var(--navy3);
+    font-weight: 500;
+    color: var(--text2);
+    font-size: 11px;
+  }
+  .matrix th:first-child { text-align: left; }
+  .matrix td:first-child { text-align: left; color: var(--text2); font-weight: 500; }
+  .m-major { background: rgba(200,67,42,.18); color: var(--accent2); font-weight: 600; }
+  .m-minor { background: rgba(212,148,58,.15); color: var(--gold2); font-weight: 600; }
+  .m-bidir { background: rgba(107,79,160,.18); color: var(--purple2); font-weight: 600; }
+  .m-same  { background: rgba(42,138,122,.1); color: var(--teal2); font-size: 10px; }
+
+  /* ─── ALERT BOXES ─── */
+  .alert {
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    margin-bottom: 10px;
+    border: 0.5px solid;
+    display: flex;
+    gap: 8px;
+  }
+  .alert-icon { flex-shrink: 0; font-size: 14px; }
+  .alert-red { background: rgba(200,67,42,.1); border-color: rgba(200,67,42,.35); color: #f0a090; }
+  .alert-gold { background: rgba(212,148,58,.1); border-color: rgba(212,148,58,.35); color: #e0b070; }
+  .alert-blue { background: rgba(60,120,220,.1); border-color: rgba(60,120,220,.3); color: #90b8f0; }
+  .alert-teal { background: rgba(42,138,122,.1); border-color: rgba(42,138,122,.3); color: #80c8b8; }
+  .alert-purple { background: rgba(107,79,160,.12); border-color: rgba(107,79,160,.35); color: #b090d8; }
+
+  /* ─── STEP CARDS ─── */
+  .steps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .step-card {
+    background: var(--card2);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+    border: 0.5px solid var(--border);
+  }
+  .step-num { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+  .step-title { font-size: 12.5px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+  .step-body { font-size: 11.5px; color: var(--text2); line-height: 1.45; }
+
+  /* ─── ALGO BOX ─── */
+  .algo-box {
+    background: var(--navy3);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .algo-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin-bottom: 10px;
+  }
+  .algo-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 5px 0;
+    border-top: 0.5px solid var(--border);
+  }
+  .algo-item:first-of-type { border-top: none; }
+  .algo-item .badge { flex-shrink: 0; margin-top: 1px; }
+  .algo-desc { font-size: 12px; color: var(--text2); line-height: 1.45; }
+
+  /* ─── STAT CARDS ─── */
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .stat-card {
+    background: var(--card2);
+    border-radius: var(--radius-sm);
+    padding: 10px 8px;
+    text-align: center;
+    border: 0.5px solid var(--border);
+  }
+  .stat-num { font-family: 'DM Serif Display', serif; font-size: 20px; font-weight: 400; }
+  .stat-label { font-size: 10px; color: var(--text3); margin-top: 3px; line-height: 1.3; }
+
+  /* ─── TRANSFUSION TABLE ─── */
+  .transfusion-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .transfusion-table th {
+    background: var(--navy3);
+    padding: 8px 8px;
+    text-align: left;
+    border: 0.5px solid var(--border);
+    font-weight: 500;
+    color: var(--text2);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .transfusion-table td {
+    padding: 8px 8px;
+    border: 0.5px solid var(--border);
+    color: var(--text2);
+    vertical-align: top;
+    line-height: 1.4;
+  }
+  .transfusion-table tr td:first-child { color: var(--text); font-weight: 500; font-size: 12px; }
+
+  /* ─── BOTTOM NAV ─── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0; right: 0;
+    background: var(--navy2);
+    border-top: 0.5px solid var(--border2);
+    padding: 8px 8px calc(var(--safe-bottom) + 4px);
+    display: flex;
+    justify-content: space-around;
+    z-index: 100;
+  }
+
+  .bottom-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    min-width: 52px;
+    touch-action: manipulation;
+    font-family: 'DM Sans', sans-serif;
+    transition: background .15s;
+  }
+
+  .bottom-btn:active { background: var(--card2); }
+
+  .bottom-btn .btn-icon {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  .bottom-btn .btn-label {
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--text3);
+    white-space: nowrap;
+  }
+
+  .bottom-btn.active .btn-label { color: var(--accent2); }
+  .bottom-btn.active .btn-icon { filter: none; }
+
+  /* ─── SECTION LABELS ─── */
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--text3);
+    margin-bottom: 8px;
+    padding-top: 4px;
+  }
+
+  /* ─── SEPARATOR ─── */
+  .sep { height: 0.5px; background: var(--border); margin: 12px 0; }
+
+  /* ─── ORDERED LIST ─── */
+  .ordered-list { padding-left: 1.2rem; }
+  .ordered-list li { font-size: 12.5px; color: var(--text2); padding: 4px 0; line-height: 1.5; }
+
+  /* Install banner */
+  #install-banner {
+    background: var(--accent);
+    color: #fff;
+    padding: 10px 16px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    display: none;
+  }
+  #install-banner button {
+    background: rgba(255,255,255,.2);
+    border: none;
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  #install-banner .dismiss {
+    background: transparent;
+    padding: 4px;
+    font-size: 16px;
+    min-width: 24px;
+  }
+</style>
+</head>
+<body>
+
+<div id="install-banner">
+  <span>📲 Installer l'application</span>
+  <button id="install-btn">Ajouter</button>
+  <button class="dismiss" id="dismiss-btn">✕</button>
+</div>
+
+<div class="app-header">
+  <div class="header-top">
+    <div class="logo">🩸</div>
+    <div class="header-title">
+      <h1>Incompatibilité ABO — Allogreffe CSH</h1>
+      <p>Aide à la décision transfusionnelle</p>
+    </div>
+  </div>
+  <div class="nav-scroll">
+    <div class="nav-tabs" id="nav-tabs">
+      <button class="nav-tab active" onclick="showPanel('classifier', this)">Classificateur</button>
+      <button class="nav-tab" onclick="showPanel('risques', this)">Risques</button>
+      <button class="nav-tab" onclick="showPanel('prevention', this)">Prévention</button>
+      <button class="nav-tab" onclick="showPanel('surveillance', this)">Surveillance</button>
+      <button class="nav-tab" onclick="showPanel('decision', this)">Décision</button>
+      <button class="nav-tab" onclick="showPanel('matrice', this)">Matrice ABO</button>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- ════════════ CLASSIFICATEUR ════════════ -->
+  <div id="panel-classifier" class="panel active">
+
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot"></div>Identifier le type d'incompatibilité</div>
+      <div class="select-group">
+        <div>
+          <div class="select-label">Groupe donneur</div>
+          <select id="sel-donor" onchange="calcIncompat()">
+            <option value="">— Sélectionner —</option>
+            <option>O</option><option>A</option><option>B</option><option>AB</option>
+          </select>
+        </div>
+        <div>
+          <div class="select-label">Groupe receveur</div>
+          <select id="sel-recip" onchange="calcIncompat()">
+            <option value="">— Sélectionner —</option>
+            <option>O</option><option>A</option><option>B</option><option>AB</option>
+          </select>
+        </div>
+      </div>
+      <div id="incompat-result"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot"></div>Définitions</div>
+
+      <div class="row-item">
+        <div class="row-icon icon-red">M</div>
+        <div>
+          <div class="row-label">Incompatibilité majeure</div>
+          <div class="row-desc">Le receveur possède des isoagglutinines contre les antigènes ABO du greffon. Ex : donneur A → receveur O. Risque d'hémolyse des GR du greffon.</div>
+        </div>
+      </div>
+
+      <div class="row-item">
+        <div class="row-icon icon-gold">m</div>
+        <div>
+          <div class="row-label">Incompatibilité mineure</div>
+          <div class="row-desc">Les lymphocytes du donneur produisent des anticorps anti-GR du receveur. Ex : donneur O → receveur A. Syndrome du passager immunisé.</div>
+        </div>
+      </div>
+
+      <div class="row-item">
+        <div class="row-icon icon-purple">B</div>
+        <div>
+          <div class="row-label">Incompatibilité bidirectionnelle</div>
+          <div class="row-desc">Cumul majeure + mineure. Ex : donneur A ↔ receveur B. Situation la plus complexe, nécessitant une RCP.</div>
+        </div>
+      </div>
+
+      <div class="row-item">
+        <div class="row-icon icon-teal">✓</div>
+        <div>
+          <div class="row-label">Compatible / Identique</div>
+          <div class="row-desc">Aucun conflit ABO. Transfusion selon règles standard de l'allogreffe.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════ RISQUES ════════════ -->
+  <div id="panel-risques" class="panel">
+
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot" style="background:var(--accent)"></div>Risques immédiats</div>
+
+      <div class="alert alert-red">
+        <span class="alert-icon">⚠</span>
+        <span><strong>Hémolyse aiguë intravasculaire</strong> — surtout à J0 lors de l'infusion du greffon. Activation du complément, CIVD possible, mortalité élevée.</span>
+      </div>
+
+      <div class="row-item">
+        <div class="row-icon icon-red">H</div>
+        <div>
+          <div class="row-label">Hémolyse per-greffe</div>
+          <div class="row-desc">Destruction des GR du greffon par les isoagglutinines du receveur lors de l'infusion. Clinique : frissons, fièvre, douleur lombaire, hémoglobinurie, choc.</div>
+          <div class="row-tags"><span class="badge badge-red">Incomp. majeure</span></div>
+        </div>
+      </div>
+
+      <div class="row-item">
+        <div class="row-icon icon-red">P</div>
+        <div>
+          <div class="row-label">Syndrome du passager immunisé</div>
+          <div class="row-desc">Lymphocytes du donneur produisant des anticorps anti-GR receveur en 7–14 jours. Hémolyse aiguë ou retardée, Coombs direct positif.</div>
+          <div class="row-tags"><span class="badge badge-gold">Incomp. mineure</span><span class="badge badge-purple">Bidir.</span></div>
+        </div>
+      </div>
+
+      <div class="row-item">
+        <div class="row-icon icon-gold">C</div>
+        <div>
+          <div class="row-label">CIVD</div>
+          <div class="row-desc">Coagulation intravasculaire disséminée compliquant l'hémolyse massive. Thrombopénie, déficit en facteurs, urgence hématologique.</div>
+        </div>
+      </div>
+
+      <div class="row-item">
+        <div class="row-icon icon-red">I</div>
+        <div>
+          <div class="row-label">Insuffisance rénale aiguë</div>
+          <div class="row-desc">Dépôts d'hémoglobine dans les tubules rénaux. Oligurie/anurie, hausse créatinine. Peut nécessiter dialyse.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot" style="background:var(--gold)"></div>Risques retardés</div>
+
+      <div class="row-item">
+        <div class="row-icon icon-gold">ER</div>
+        <div>
+          <div class="row-label">Érythroblastopénie — PRCA</div>
+          <div class="row-desc">Inhibition de l'érythropoïèse du donneur par les isoagglutinines résiduelles du receveur. Anémie sévère réfractaire, semaines à mois après greffe.</div>
+          <div class="row-tags">
+            <span class="badge badge-red">Incomp. majeure</span>
+            <span class="badge badge-red">Fréquence 10–20%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row-item">
+        <div class="row-icon icon-gold">HL</div>
+        <div>
+          <div class="row-label">Hémolyse retardée</div>
+          <div class="row-desc">Anticorps produits tardivement par les lymphocytes du greffon. Anémie hémolytique, Coombs positif, ↑ LDH, bilirubine. Pic J14–J60.</div>
+          <div class="row-tags"><span class="badge badge-gold">Incomp. mineure</span><span class="badge badge-purple">Bidir.</span></div>
+        </div>
+      </div>
+
+      <div class="row-item">
+        <div class="row-icon icon-blue">R</div>
+        <div>
+          <div class="row-label">Retard de reconstitution érythroïde</div>
+          <div class="row-desc">Délai prolongé pour atteindre l'indépendance transfusionnelle. Peut durer 3–6 mois. Corrélé au titre résiduel des isoagglutinines.</div>
+          <div class="row-tags"><span class="badge badge-red">Incomp. majeure</span></div>
+        </div>
+      </div>
+
+      <div class="row-item">
+        <div class="row-icon icon-blue">Ch</div>
+        <div>
+          <div class="row-label">Chimérisme ABO instable</div>
+          <div class="row-desc">Coexistence transitoire des GR donneur/receveur. Difficulté de groupage. Surveillance rapprochée du phénotypage érythrocytaire nécessaire.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════ PRÉVENTION ════════════ -->
+  <div id="panel-prevention" class="panel">
+
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot" style="background:var(--teal)"></div>Prévention — Incompatibilité majeure</div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01 — Greffon</div>
+          <div class="step-title">Déplétion des GR</div>
+          <div class="step-body">Volume incompatible &lt; 20 mL. Obligatoire si titre ≥ 1:32.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02 — Titre</div>
+          <div class="step-title">Plasmaphérèse</div>
+          <div class="step-body">Si titre IgM ≥ 1:256. Objectif : titre &lt; 1:32 avant J0.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03 — Transfusion</div>
+          <div class="step-title">GR groupe O</div>
+          <div class="step-body">Jusqu'à chimérisme complet. Plasma et plaquettes compatibles D+R.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">04 — Prophylaxie</div>
+          <div class="step-title">Rituximab</div>
+          <div class="step-body">Dans certains protocoles experts si haut risque PRCA.</div>
+        </div>
+      </div>
+
+      <div class="section-label">Incompatibilité mineure</div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01 — Greffon</div>
+          <div class="step-title">Déplétion plasma</div>
+          <div class="step-body">Volume plasma incompatible &lt; 20 mL. Obligatoire si titre donneur ≥ 1:64.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02 — Dépistage</div>
+          <div class="step-title">Coombs J7–J21</div>
+          <div class="step-body">NFS + LDH + bilirubine + haptoglobine quotidiens.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03 — Transfusion</div>
+          <div class="step-title">GR groupe donneur</div>
+          <div class="step-body">Favoriser la chimérisation érythrocytaire après prise de greffe.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">04 — Traitement</div>
+          <div class="step-title">Corticothérapie</div>
+          <div class="step-body">MP 1 mg/kg/j si hémolyse active. Rituximab si réfractaire.</div>
+        </div>
+      </div>
+
+      <div class="alert alert-purple">
+        <span class="alert-icon">★</span>
+        <span><strong>Bidirectionnelle :</strong> Combinaison de toutes les mesures (déplétion GR + plasma). Transfusion O pendant toute l'aplasie. RCP obligatoire en centre expert.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot" style="background:var(--teal)"></div>Règles transfusionnelles par phase</div>
+      <div style="overflow-x:auto">
+        <table class="transfusion-table">
+          <thead>
+            <tr>
+              <th>Phase</th>
+              <th>GR</th>
+              <th>Plasma</th>
+              <th>Plaquettes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Pré-greffe</td>
+              <td>O</td>
+              <td>AB</td>
+              <td>Compat. receveur</td>
+            </tr>
+            <tr>
+              <td>Chimérisme mixte</td>
+              <td>O</td>
+              <td>AB</td>
+              <td>O ou donneur</td>
+            </tr>
+            <tr>
+              <td>Chimérisme complet</td>
+              <td>Donneur</td>
+              <td>Donneur</td>
+              <td>Donneur</td>
+            </tr>
+            <tr>
+              <td>PRCA suspectée</td>
+              <td>O irradié CMV–</td>
+              <td>AB</td>
+              <td>Irradiées donneur</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════ SURVEILLANCE ════════════ -->
+  <div id="panel-surveillance" class="panel">
+
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot" style="background:var(--blue, #6fa3e8)"></div>Calendrier de surveillance</div>
+
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-left">
+            <div class="tl-dot" style="border-color:#6fa3e8;background:rgba(60,120,220,.2)"></div>
+            <div class="tl-line"></div>
+          </div>
+          <div>
+            <div class="tl-date" style="color:#6fa3e8">J-14 à J-1 — Avant greffe</div>
+            <div class="tl-body">Titre isoagglutinines IgM + IgG anti-A/B. Groupage ABO-Rh complet D+R. RAI receveur. Bilan hépatique et rénal de base. Si titre ≥ 1:32 : décision de déplétion/plasmaphérèse.</div>
+            <div class="row-tags" style="margin-top:5px">
+              <span class="badge badge-blue">Titre isoagglutinines</span>
+              <span class="badge badge-blue">RAI</span>
+              <span class="badge badge-blue">NFS</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-left">
+            <div class="tl-dot" style="border-color:var(--accent);background:rgba(200,67,42,.2)"></div>
+            <div class="tl-line"></div>
+          </div>
+          <div>
+            <div class="tl-date" style="color:var(--accent2)">J0 — Jour de la greffe</div>
+            <div class="tl-body">Surveillance clinique continue (TA, FC, T°, SpO₂, diurèse). Si signes d'hémolyse : LDH, haptoglobine, bilirubine, hémoglobinurie. Titre isoagglutinines avant perfusion si incompatibilité majeure.</div>
+            <div class="row-tags" style="margin-top:5px">
+              <span class="badge badge-red">Clinique continue</span>
+              <span class="badge badge-red">LDH + Haptoglobine</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-left">
+            <div class="tl-dot" style="border-color:var(--gold);background:rgba(212,148,58,.2)"></div>
+            <div class="tl-line"></div>
+          </div>
+          <div>
+            <div class="tl-date" style="color:var(--gold2)">J1 à J30 — Post-greffe précoce</div>
+            <div class="tl-body">NFS + réticulocytes 3×/sem. LDH, bilirubine, haptoglobine 2×/sem. Coombs direct hebdomadaire. Titre isoagglutinines hebdomadaire (incomp. majeure). Groupage ABO hebdomadaire (chimérisme érythrocytaire).</div>
+            <div class="row-tags" style="margin-top:5px">
+              <span class="badge badge-gold">Réticulocytes</span>
+              <span class="badge badge-gold">Coombs direct</span>
+              <span class="badge badge-gold">Chimérisme</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-left">
+            <div class="tl-dot" style="border-color:var(--teal);background:rgba(42,138,122,.2)"></div>
+            <div class="tl-line"></div>
+          </div>
+          <div>
+            <div class="tl-date" style="color:var(--teal2)">J30 à M6 — Post-greffe tardif</div>
+            <div class="tl-body">NFS hebdomadaire puis mensuelle. Titre isoagglutinines mensuel. Chimérisme moléculaire et érythrocytaire mensuel. Si absence reconstitution érythroïde à J60 → dépistage PRCA (myélogramme).</div>
+            <div class="row-tags" style="margin-top:5px">
+              <span class="badge badge-teal">Titre mensuel</span>
+              <span class="badge badge-teal">Chimérisme moléculaire</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-left">
+            <div class="tl-dot" style="border-color:var(--text3);background:rgba(107,119,153,.15)"></div>
+          </div>
+          <div>
+            <div class="tl-date" style="color:var(--text2)">Au-delà de M6 — Long terme</div>
+            <div class="tl-body">Groupage ABO définitif après chimérisme complet (&gt;95% cellules donneur). Arrêt transfusions O dès chimérisme érythrocytaire complet documenté. Vérification disparition isoagglutinines du receveur.</div>
+            <div class="row-tags" style="margin-top:5px">
+              <span class="badge badge-blue">Groupe ABO définitif</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot" style="background:var(--accent)"></div>Signes d'alarme</div>
+      <div class="alert alert-red">
+        <span class="alert-icon">⚠</span>
+        <span><strong>Hémolyse aiguë :</strong> fièvre brutale, frissons, douleurs lombaires, urines rouge-orangé, hypotension, oligurie → Arrêt immédiat de la transfusion</span>
+      </div>
+      <div class="alert alert-red">
+        <span class="alert-icon">⚠</span>
+        <span><strong>PRCA :</strong> anémie progressive sans réticulocytes, persistance isoagglutinines anti-A/B, absence de GR du donneur</span>
+      </div>
+      <div class="alert alert-gold">
+        <span class="alert-icon">!</span>
+        <span><strong>Hémolyse retardée :</strong> ictère, urines foncées, chute Hb, Coombs positif entre J7 et J60</span>
+      </div>
+      <div class="alert alert-gold">
+        <span class="alert-icon">!</span>
+        <span><strong>Syndrome du passager :</strong> ↑ LDH + Coombs direct positif anti-A/B chez receveur sans anticorps préexistants</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════ DÉCISION ════════════ -->
+  <div id="panel-decision" class="panel">
+
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot" style="background:var(--purple)"></div>Algorithme — Incompatibilité majeure</div>
+      <div class="alert alert-blue" style="margin-bottom:12px">
+        <span class="alert-icon">ℹ</span>
+        <span>Doser les isoagglutinines IgM + IgG anti-A/B avant J0. Le titre guide le niveau d'intervention.</span>
+      </div>
+      <div class="algo-box">
+        <div class="algo-title" style="color:var(--text2)">Seuils décisionnels</div>
+        <div class="algo-item">
+          <span class="badge badge-teal">Titre &lt; 1:32</span>
+          <div class="algo-desc">Déplétion GR recommandée. Transfusion en O. Surveillance standard.</div>
+        </div>
+        <div class="algo-item">
+          <span class="badge badge-gold">1:32 – 1:256</span>
+          <div class="algo-desc">Déplétion GR obligatoire. Discuter plasmaphérèse si ≥ 1:128. Rituximab discuté.</div>
+        </div>
+        <div class="algo-item">
+          <span class="badge badge-red">≥ 1:256</span>
+          <div class="algo-desc">Plasmaphérèse pré-greffe obligatoire. Déplétion GR maximale. RCP urgente.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot" style="background:var(--gold)"></div>Algorithme — Incompatibilité mineure</div>
+      <div class="algo-box">
+        <div class="algo-title" style="color:var(--text2)">Seuils décisionnels donneur</div>
+        <div class="algo-item">
+          <span class="badge badge-teal">Titre &lt; 1:64</span>
+          <div class="algo-desc">Surveillance clinico-biologique renforcée J7–J21. Pas de déplétion systématique.</div>
+        </div>
+        <div class="algo-item">
+          <span class="badge badge-gold">Titre ≥ 1:64</span>
+          <div class="algo-desc">Déplétion plasma du greffon. Surveillance Coombs quotidien en post-greffe précoce.</div>
+        </div>
+        <div class="algo-item">
+          <span class="badge badge-red">Hémolyse documentée</span>
+          <div class="algo-desc">Corticothérapie 1 mg/kg/j. Si réfractaire : rituximab 375 mg/m². IVIG en 3ᵉ ligne.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot" style="background:var(--accent)"></div>Prise en charge de la PRCA</div>
+      <div class="alert alert-gold" style="margin-bottom:10px">
+        <span class="alert-icon">!</span>
+        <span>Confirmer : myélogramme (absence érythroblastes) + Coombs direct + + isoagglutinines persistantes</span>
+      </div>
+      <ol class="ordered-list">
+        <li>Réduire/arrêter les immunosuppresseurs (ciclosporine, tacrolimus)</li>
+        <li>Rituximab 375 mg/m² × 4 doses hebdomadaires (référence)</li>
+        <li>Plasmaphérèse si titre résiduel ≥ 1:128</li>
+        <li>Érythropoïétine recombinante (EPO)</li>
+        <li>Infusion de lymphocytes du donneur (DLI) en dernier recours</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot" style="background:var(--teal)"></div>Principes de décision</div>
+      <div class="row-item">
+        <div class="row-icon icon-blue" style="font-size:10px;font-weight:600">RCP</div>
+        <div>
+          <div class="row-label">Concertation pluridisciplinaire obligatoire</div>
+          <div class="row-desc">Hématologue greffeur + médecin EFS + immunologiste. Décision documentée avant chaque greffe ABO-incompatible.</div>
+        </div>
+      </div>
+      <div class="row-item">
+        <div class="row-icon icon-teal">T</div>
+        <div>
+          <div class="row-label">Titre : clé de la décision</div>
+          <div class="row-desc">Mesurer en technique gel avec distinction IgM/IgG. Recontrôler si délai &gt; 1 semaine avant greffe.</div>
+        </div>
+      </div>
+      <div class="row-item">
+        <div class="row-icon icon-gold">P</div>
+        <div>
+          <div class="row-label">Planification précoce des PSL</div>
+          <div class="row-desc">Stocks de GR O irradiés CMV– à prévoir pour toute la période d'aplasie. Accord EFS en amont.</div>
+        </div>
+      </div>
+      <div class="row-item">
+        <div class="row-icon icon-purple">I</div>
+        <div>
+          <div class="row-label">Information et consentement</div>
+          <div class="row-desc">Informer le patient des risques spécifiques. Consentement pour les techniques de déplétion du greffon.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════ MATRICE ════════════ -->
+  <div id="panel-matrice" class="panel">
+
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot" style="background:var(--purple)"></div>Matrice ABO — Donneur × Receveur</div>
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th>D ↓ / R →</th>
+              <th>O</th><th>A</th><th>B</th><th>AB</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>O</td>
+              <td class="m-same">Identique</td>
+              <td class="m-minor">Mineure</td>
+              <td class="m-minor">Mineure</td>
+              <td class="m-minor">Mineure</td>
+            </tr>
+            <tr>
+              <td>A</td>
+              <td class="m-major">Majeure</td>
+              <td class="m-same">Identique</td>
+              <td class="m-bidir">Bidir.</td>
+              <td class="m-minor">Mineure</td>
+            </tr>
+            <tr>
+              <td>B</td>
+              <td class="m-major">Majeure</td>
+              <td class="m-bidir">Bidir.</td>
+              <td class="m-same">Identique</td>
+              <td class="m-minor">Mineure</td>
+            </tr>
+            <tr>
+              <td>AB</td>
+              <td class="m-major">Majeure</td>
+              <td class="m-major">Majeure</td>
+              <td class="m-major">Majeure</td>
+              <td class="m-same">Identique</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="row-tags" style="margin-top:12px">
+        <span class="badge badge-red">Rouge = Majeure</span>
+        <span class="badge badge-gold">Jaune = Mineure</span>
+        <span class="badge badge-purple">Violet = Bidir.</span>
+        <span class="badge badge-teal">Vert = Compatible</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot" style="background:var(--gold)"></div>Épidémiologie</div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num" style="color:var(--accent2)">~40%</div>
+          <div class="stat-label">des allogreffes ont une incompatibilité ABO</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color:var(--gold2)">10–20%</div>
+          <div class="stat-label">des incomp. majeures développent une PRCA</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color:var(--purple2)">5–15%</div>
+          <div class="stat-label">des incomp. mineures : hémolyse retardée</div>
+        </div>
+      </div>
+      <div class="alert alert-blue" style="margin-top:0">
+        <span class="alert-icon">ℹ</span>
+        <span>L'incompatibilité ABO n'est pas une contre-indication à l'allogreffe. Le pronostic global n'est pas significativement altéré si la prise en charge transfusionnelle est optimale. La PRCA reste la complication la plus impactante.</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<script>
+// ─── PANEL SWITCHING ───
+function showPanel(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  // scroll tab into view
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─── INCOMPATIBILITY CALCULATOR ───
+const imap = {
+  'O-O':'compat','O-A':'minor','O-B':'minor','O-AB':'minor',
+  'A-O':'major','A-A':'compat','A-B':'bidir','A-AB':'minor',
+  'B-O':'major','B-A':'bidir','B-B':'compat','B-AB':'minor',
+  'AB-O':'major','AB-A':'major','AB-B':'major','AB-AB':'compat'
+};
+
+const idata = {
+  major: {
+    cls: 'result-major',
+    title: 'Incompatibilité MAJEURE',
+    mec: 'Les isoagglutinines du receveur détruisent les GR du greffon lors de l\'infusion (J0).',
+    risks: ['Hémolyse aiguë per-infusion (J0)', 'Retard de reconstitution érythroïde', 'Érythroblastopénie / PRCA (10–20%)', 'Insuffisance rénale aiguë'],
+    measures: ['Doser isoagglutinines IgM + IgG avant J0', 'Déplétion GR greffon si titre ≥ 1:32', 'Plasmaphérèse si titre ≥ 1:256', 'GR O irradiés CMV– exclusivement', 'Surveillance titre hebdomadaire post-greffe']
+  },
+  minor: {
+    cls: 'result-minor',
+    title: 'Incompatibilité MINEURE',
+    mec: 'Les lymphocytes du donneur produisent des anticorps anti-GR du receveur (J7–J21).',
+    risks: ['Syndrome du passager immunisé', 'Hémolyse retardée (Coombs +)', 'Anémie hémolytique auto-immune'],
+    measures: ['Doser isoagglutinines du donneur', 'Déplétion plasma greffon si titre ≥ 1:64', 'Coombs direct quotidien J7–J21', 'Corticothérapie si hémolyse documentée', 'GR O pendant la période d\'aplasie']
+  },
+  bidir: {
+    cls: 'result-bidir',
+    title: 'Incompatibilité BIDIRECTIONNELLE',
+    mec: 'Cumul incompatibilités majeure et mineure. Concertation pluridisciplinaire obligatoire.',
+    risks: ['Hémolyse aiguë per-infusion (J0)', 'Syndrome du passager (J7–J21)', 'PRCA', 'Hémolyse retardée', 'Chimérisme ABO instable prolongé'],
+    measures: ['Déplétion GR + déplétion plasma du greffon', 'Doser isoagglutinines D + R', 'Plasmaphérèse si titre receveur ≥ 1:256', 'GR O exclusivement pendant l\'aplasie', 'RCP avant greffe obligatoire']
+  },
+  compat: {
+    cls: 'result-compat',
+    title: 'COMPATIBLE — Pas de risque ABO',
+    mec: 'Aucun conflit antigènes-anticorps ABO. Transfusion selon les règles standard de l\'allogreffe.',
+    risks: ['Pas de risque spécifique lié à l\'ABO'],
+    measures: ['Transfusion selon règles standard', 'GR irradiés CMV– (aplasie)', 'Groupage ABO régulier pour suivi chimérisme']
+  }
+};
+
+function calcIncompat() {
+  const d = document.getElementById('sel-donor').value;
+  const r = document.getElementById('sel-recip').value;
+  const res = document.getElementById('incompat-result');
+  if (!d || !r) { res.innerHTML = ''; return; }
+  const type = imap[d + '-' + r] || 'compat';
+  const info = idata[type];
+  res.innerHTML = `
+    <div class="result-box ${info.cls}">
+      <div class="result-title">${info.title}</div>
+      <div class="result-mecanism">${info.mec}</div>
+      <div class="result-cols">
+        <div>
+          <div class="result-col-title">Risques</div>
+          <ul class="result-list">${info.risks.map(x=>`<li>${x}</li>`).join('')}</ul>
+        </div>
+        <div>
+          <div class="result-col-title">Mesures</div>
+          <ul class="result-list">${info.measures.map(x=>`<li>${x}</li>`).join('')}</ul>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ─── PWA INSTALL ───
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').style.display = 'flex';
+});
+
+document.getElementById('install-btn')?.addEventListener('click', async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('install-banner').style.display = 'none';
+  }
+});
+
+document.getElementById('dismiss-btn')?.addEventListener('click', () => {
+  document.getElementById('install-banner').style.display = 'none';
+});
+
+// iOS install hint
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
+if (isIOS && !isStandalone) {
+  const banner = document.getElementById('install-banner');
+  banner.querySelector('span').textContent = '📲 Sur iOS : appuyez sur  puis "Sur l\'écran d\'accueil"';
+  banner.querySelector('#install-btn').style.display = 'none';
+  banner.style.display = 'flex';
+}
+
+// ─── SERVICE WORKER (offline) ───
+if ('serviceWorker' in navigator) {
+  const sw = `
+    const CACHE = 'abo-v1';
+    self.addEventListener('install', e => {
+      e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/'])));
+      self.skipWaiting();
+    });
+    self.addEventListener('fetch', e => {
+      e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).catch(() => new Response('', {status: 503}))));
+    });
+  `;
+  const blob = new Blob([sw], {type: 'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+}
+</script>
+
+</body>
+</html>
